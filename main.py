@@ -43,11 +43,12 @@ def cli():
 
 @cli.command()
 @click.argument('url')
-def summary(url):
+@click.option('-f', '--force', is_flag=True, help='Bypass check for existing summary file and force re-summarization.')
+def summary(url, force):
     """
     Fetches YouTube transcript, summarizes it using Google GenAI,
     stores the summary, and prints it to the console.
-    If a summary already exists, it loads and displays it.
+    If a summary already exists, it loads and displays it, unless --force is used.
     """
     video_id = get_video_id(url)
     if not video_id:
@@ -56,8 +57,8 @@ def summary(url):
     summary_filename = f"{video_id}_summary.txt"
     summary_filepath = os.path.join(os.path.expanduser(f"~/{RINGKAZ_BASE_DIR_NAME}"), summary_filename)
 
-    # Check if summary file already exists
-    if os.path.exists(summary_filepath):
+    # Check if summary file already exists, and if --force is not used
+    if not force and os.path.exists(summary_filepath):
         click.echo(f"Summary found for video ID {video_id}. Displaying existing summary:")
         try:
             with open(summary_filepath, 'r') as f:
@@ -70,7 +71,7 @@ def summary(url):
             click.echo(f"Error loading existing summary: {e}")
             # Continue to re-generate if loading fails
 
-    # If summary does not exist, proceed with fetching and summarizing
+    # If summary does not exist or --force is used, proceed with fetching and summarizing
     click.echo(f"Fetching transcript for video ID: {video_id}...")
     try:
         # Use the fetch method with specified languages
